@@ -12,7 +12,7 @@ ECS :: struct {
     rotations: #soa[dynamic]Rotation,
     velocities: #soa[dynamic]Velocity,
 
-    fused_grids: map[Entity]Fused_Grid,
+    fused_objects: map[Entity]Fused_Object,
 }
 
 Scene :: struct {
@@ -50,9 +50,8 @@ Vector3 :: struct {
     x, y, z: f32,
 }
 
-Fused_Grid :: struct {
-    dimensions: [3]u32,
-    occupancy: [dynamic]u64,
+Fused_Object :: struct {
+    occupency: [dynamic]f32,
 }
 
 

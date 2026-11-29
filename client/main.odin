@@ -12,9 +12,6 @@ main :: proc() {
     rl.DisableCursor()
     defer rl.CloseWindow()
     
-
-    r.RL_Init()
-    defer r.RL_Shutdown()
     // Create an empty world.
     world: ecs.ECS
 
