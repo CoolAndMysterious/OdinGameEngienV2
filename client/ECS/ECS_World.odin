@@ -12,15 +12,14 @@ ECS :: struct {
     rotations: #soa[dynamic]Rotation,
     velocities: #soa[dynamic]Velocity,
 
-    fused_objects: map[Entity]Fused_Object,
+    mesh: map[Entity]Density_Grid,
 }
 
-Scene :: struct {
-    sdf: [dynamic]Entity,
+Scene_Objects :: struct {
+    Objects: [dynamic]Entity,
 }
 
-
-Entity :: distinct u32
+Entity :: distinct u64
 Entity_State :: enum {
     Dead,
     Alive,
@@ -31,8 +30,6 @@ Tag :: enum {
     AI,
     Monster,
     Particle,
-    Cluster,
-    FusedCluster,
     Object,
 }
 Tag_Bits :: bit_set[Tag]
@@ -50,7 +47,7 @@ Vector3 :: struct {
     x, y, z: f32,
 }
 
-Fused_Object :: struct {
+Density_Grid :: struct {
     occupency: [dynamic]f32,
 }
 

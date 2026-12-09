@@ -111,11 +111,10 @@ has_tag :: proc(ecs: ^ECS, entity: Entity, tag: Tag) -> bool {
 }
 
 
-
-update_scene_view :: proc( ecs: ^ECS, scene: ^Scene, camera_position: Position, radius: f32, ) -> bool {
+update_scene_view :: proc( ecs: ^ECS, scene: ^Scene_Objects, camera_position: Position, radius: f32, ) -> bool {
 
     // Clear previous entities, retaining allocated capacity.
-    clear(&scene.sdf)
+    clear(&scene.Objects)
 
     radius_squared := radius * radius
 
@@ -127,8 +126,8 @@ update_scene_view :: proc( ecs: ^ECS, scene: ^Scene, camera_position: Position, 
             continue
         }
 
-        // Only collect Particle-tagged entities.
-        if Tag.Particle not_in ecs.tags[id] {
+        // Only collect Object-tagged entities.
+        if Tag.Object not_in ecs.tags[id] {
             continue
         }
 
@@ -146,7 +145,7 @@ update_scene_view :: proc( ecs: ^ECS, scene: ^Scene, camera_position: Position, 
 
         // Check whether the particle is inside the radius.
         if distance_squared <= radius_squared {
-            append(&scene.sdf, Entity(id))
+            append(&scene.Objects, Entity(id))
         }
     }
 

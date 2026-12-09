@@ -13,32 +13,22 @@ camera := rl.Camera3D{
     position   = {0, 2, 6},
     target     = {0, 1, 0},
     up         = {0, 1, 0},
-    fovy       = 60,
+    fovy       = 90,
     projection = .PERSPECTIVE,
 }
 
 
-RLrender :: proc( world: ^ecs.ECS, scene: ^ecs.Scene, ) {
+RLrender :: proc() {
 
     rl.UpdateCamera(&camera, .FREE)
-    rl.ClearBackground(rl.WHITE)
+    rl.BeginDrawing()
+    rl.ClearBackground(rl.RAYWHITE)
 
     rl.BeginMode3D(camera)
 
-
     rl.DrawGrid(20, 1.0)
 
-
     rl.EndMode3D()
-
-    rl.EndTextureMode()
-
-
-
-    rl.BeginDrawing()
-
-    rl.ClearBackground(rl.RAYWHITE)
-
     rl.DrawFPS(10, 10)
     rl.EndDrawing()
 }

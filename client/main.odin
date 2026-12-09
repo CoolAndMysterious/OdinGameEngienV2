@@ -14,14 +14,13 @@ main :: proc() {
     
     // Create an empty world.
     world: ecs.ECS
+    scene: ecs.Scene_Objects
 
-    scene: ecs.Scene
-    // Spawn 1000 particles (10x10x10 grid, 10 cm spacing)
-    ecs.create_particle_grid(&world, &scene)
 
     // Main game loop.
     for !rl.WindowShouldClose() {
-        r.RLrender(&world, &scene)
+        ecs.Toggle_Fullscreen()
+        r.RLrender()
     }
     fmt.println("Exiting Game Client")
 }

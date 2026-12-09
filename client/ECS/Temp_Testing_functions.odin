@@ -1,7 +1,8 @@
 package ECS
+import rl "vendor:raylib"
 
 
-create_particle_grid :: proc(world: ^ECS, scene: ^Scene) {
+create_particle_grid :: proc(world: ^ECS, scene: ^  Scene_Objects) {
     spacing: f32 = 0.2
     half: f32 = 10 * spacing 
 
@@ -11,10 +12,15 @@ create_particle_grid :: proc(world: ^ECS, scene: ^Scene) {
             for z := 0; z < 10; z += 1 {
                 if entity, ok := create_entity(world, position = {f32(x) * spacing - half, f32(y) * spacing - half, f32(z) * spacing - half}); ok {
                     add_tag(world, entity, .Particle)
-                    append(&scene.sdf, entity)
+                    append(&scene.Objects, entity)
                 }
             }
         }
     }
 }
 
+Toggle_Fullscreen :: proc() {
+    if rl.IsKeyPressed(.F11) {
+        rl.ToggleFullscreen()
+    }
+}
