@@ -24,6 +24,8 @@ Entity_State :: enum {
     Dead,
     Alive,
 }
+
+
 Tag :: enum {
     Player,
     Human,
