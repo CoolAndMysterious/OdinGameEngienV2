@@ -1,5 +1,7 @@
 package ECS
 
+import "core:sync"
+
 
 ECS :: struct {
     entity_state: [dynamic]Entity_State,
@@ -15,8 +17,12 @@ ECS :: struct {
     mesh: map[Entity]Density_Grid,
 }
 
-Scene_Objects :: struct {
-    Objects: [dynamic]Entity,
+Scene :: struct {
+    mutex: sync.Mutex,
+    Entities:  [dynamic]Entity,
+    Positions: [dynamic]Position,
+    Rotations: [dynamic]Rotation,
+    Velocities: [dynamic]Velocity
 }
 
 Entity :: distinct u64
@@ -53,15 +59,16 @@ Density_Grid :: struct {
     occupency: [dynamic]f32,
 }
 
+Gpu_Particle :: struct {
+    entity_id: u64,
 
-Cell_Coord :: struct {
-    x, y, z: i32,
-}
-Cell_Bucket :: struct {
-    entities: [dynamic]Entity,
-}
-Spatial_Index :: struct {
-    cell_size: u32,
-    cells: map[Cell_Coord]Cell_Bucket,
+    position: Position,
+    velocity: Velocity,
 }
 
+
+Player :: struct {
+    position: Position,
+    rotations:Rotation,
+    velocity: Velocity,
+}

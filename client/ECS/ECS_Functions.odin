@@ -1,5 +1,7 @@
 package ECS
 
+import "core:sync"
+
 grow_entity_storage :: proc(ecs: ^ECS) -> bool {
     old_capacity := ecs.entity_capacity
 
@@ -111,10 +113,22 @@ has_tag :: proc(ecs: ^ECS, entity: Entity, tag: Tag) -> bool {
 }
 
 
-update_scene_view :: proc( ecs: ^ECS, scene: ^Scene_Objects, camera_position: Position, radius: f32, ) -> bool {
+update_scene :: proc( ecs: ^ECS, scene: ^Scene, player_position: Position, radius: f32, ) {
 
-    // Clear previous entities, retaining allocated capacity.
-    clear(&scene.Objects)
+
+    // Attempt to acquire the mutex.
+    if !sync.mutex_try_lock(&scene.mutex) {
+        return
+    }
+
+    // Automatically unlock when this procedure exits.
+    defer sync.mutex_unlock(&scene.mutex)
+
+    // Clear previous data, retaining allocated capacity.
+    clear(&scene.Entities)
+    clear(&scene.Positions)
+    clear(&scene.Rotations)
+    clear(&scene.Velocities)
 
     radius_squared := radius * radius
 
@@ -127,27 +141,22 @@ update_scene_view :: proc( ecs: ^ECS, scene: ^Scene_Objects, camera_position: Po
         }
 
         // Only collect Object-tagged entities.
-        if Tag.Object not_in ecs.tags[id] {
-            continue
-        }
 
         position := ecs.positions[id]
 
         // Calculate squared distance from camera.
-        dx := position.x - camera_position.x
-        dy := position.y - camera_position.y
-        dz := position.z - camera_position.z
+        dx := position.x - player_position.x
+        dy := position.y - player_position.y
+        dz := position.z - player_position.z
 
-        distance_squared :=
-            dx * dx +
-            dy * dy +
-            dz * dz
-
+        distance_squared := dx * dx + dy * dy + dz * dz
         // Check whether the particle is inside the radius.
         if distance_squared <= radius_squared {
-            append(&scene.Objects, Entity(id))
+            append(&scene.Entities, Entity(id))
+            append(&scene.Positions, ecs.positions[id])
+            append(&scene.Rotations, ecs.rotations[id])
+            append(&scene.Velocities, ecs.velocities[id])
         }
     }
-
-    return true
+    sync.mutex_unlock(&scene.mutex)
 }
