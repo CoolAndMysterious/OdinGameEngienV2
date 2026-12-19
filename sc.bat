@@ -1,4 +1,3 @@
-
 @echo off
 setlocal
 
@@ -8,6 +7,9 @@ set "ROOT=%~dp0"
 :: Shader source and output directories.
 set "SHADER_DIR=%ROOT%Shared\Shaders"
 set "OUTPUT_DIR=%ROOT%Shared\Shaders\Compiled"
+
+:: Vulkan compilation target.
+set "VULKAN_TARGET=vulkan1.0"
 
 :: Create output directory if it doesn't exist.
 if not exist "%OUTPUT_DIR%" mkdir "%OUTPUT_DIR%"
@@ -22,6 +24,7 @@ if errorlevel 1 (
 
 echo.
 echo Compiling GLSL shaders...
+echo Target: %VULKAN_TARGET%
 echo.
 
 :: Compile vertex, fragment and compute shaders.
@@ -30,7 +33,7 @@ for %%E in (vert frag comp) do (
         if exist "%%~fS" (
             echo Compiling: %%~nxS
 
-            glslc --target-env=vulkan1.3 ^
+            glslc --target-env=%VULKAN_TARGET% ^
                 "%%~fS" ^
                 -o "%OUTPUT_DIR%\%%~nxS.spv"
 

@@ -10,9 +10,20 @@ import sdl "vendor:sdl3"
 Renderer :: struct {
     window: ^sdl.Window,
     gpu:    ^sdl.GPUDevice,
+
+    // GPU resources
+    pipeline:       ^sdl.GPUGraphicsPipeline,
+    vertex_buffer:  ^sdl.GPUBuffer,
+    particle_upload: ^sdl.GPUTransferBuffer,
+
+    // Particle rendering
+    particle_count: u32,
+
     // Current frame information
     swapchain_width:  u32,
     swapchain_height: u32,
+
+    camera: Camera,
 
     running: bool,
 }
@@ -55,11 +66,59 @@ Init :: proc(r: ^Renderer) -> bool {
         return false
     }
 
+    r.camera = DEFAULT_CAMERA
+
+    if !Create_Particle_Pipeline(r) {
+        Shutdown(r)
+        return false
+    }
+
+    if !Create_Particle_Buffers(r) {
+        fmt.println("Particle buffer creation failed:", sdl.GetError())
+        Shutdown(r)
+        return false
+    }
+
     r.running = true
-
     fmt.println("Renderer initialized successfully!")
-
     return true
+}
+
+// ================================================
+// Shutdown
+// ================================================
+
+Shutdown :: proc(r: ^Renderer) {
+
+
+    if r.particle_upload != nil {
+        sdl.ReleaseGPUTransferBuffer( r.gpu, r.particle_upload, )
+        r.particle_upload = nil
+    }
+
+    if r.vertex_buffer != nil {
+        sdl.ReleaseGPUBuffer( r.gpu, r.vertex_buffer, )
+        r.vertex_buffer = nil
+    }
+
+    if r.pipeline != nil {
+        sdl.ReleaseGPUGraphicsPipeline(r.gpu, r.pipeline)
+        r.pipeline = nil
+    }
+
+
+
+    if r.gpu != nil {
+        sdl.ReleaseWindowFromGPUDevice(r.gpu, r.window)
+        sdl.DestroyGPUDevice(r.gpu)
+    }
+
+    if r.window != nil {
+        sdl.DestroyWindow(r.window)
+    }
+
+    sdl.Quit()
+    fmt.println("Renderer shutdown.")
 }
 
 // ================================================
@@ -105,7 +164,6 @@ Draw :: proc(r: ^Renderer) {
 
     // 2. Acquire swapchain texture
     swapchain_texture: ^sdl.GPUTexture
-    width, height: u32
 
     if !sdl.WaitAndAcquireGPUSwapchainTexture( cmd, r.window, &swapchain_texture, &r.swapchain_width, &r.swapchain_height, ) {
         
@@ -142,8 +200,27 @@ Draw :: proc(r: ^Renderer) {
         nil,
     )
 
-    // No drawing commands yet.
-    // The render pass will simply clear the window.
+    // Drawing Command, rendering particles.
+    if r.particle_count > 0 {
+
+        // Bind the particle pipeline.
+        sdl.BindGPUGraphicsPipeline(pass, r.pipeline)
+
+        // Describe the particle buffer binding.
+        binding := sdl.GPUBufferBinding{
+            buffer = r.vertex_buffer,
+            offset = 0,
+        }
+
+        // Bind the particle buffer.
+        sdl.BindGPUVertexBuffers(pass, 0, &binding, 1)
+
+        // Send camera matrices.
+        Push_Camera(r, cmd)
+
+        // Draw all particle instances.
+        sdl.DrawGPUPrimitives( pass, 4, r.particle_count, 0, 0, )
+    }
 
     // 6. End render pass
     sdl.EndGPURenderPass(pass)
@@ -153,24 +230,4 @@ Draw :: proc(r: ^Renderer) {
         fmt.println("GPU submission failed:", sdl.GetError())
         return
     }
-}
-
-// ================================================
-// Shutdown
-// ================================================
-
-Shutdown :: proc(r: ^Renderer) {
-
-    if r.gpu != nil {
-        sdl.ReleaseWindowFromGPUDevice(r.gpu, r.window)
-        sdl.DestroyGPUDevice(r.gpu)
-    }
-
-    if r.window != nil {
-        sdl.DestroyWindow(r.window)
-    }
-
-    sdl.Quit()
-
-    fmt.println("Renderer shutdown.")
 }
