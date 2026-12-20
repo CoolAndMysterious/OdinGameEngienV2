@@ -2,9 +2,8 @@ package main
 
 import "core:fmt"
 import "renderer"
-import ecs "ECS"
 import "core:thread"
-import cecs "Client_ECS"
+import ecs "ECS"
 import "core:sync"
 import "core:time"
 
@@ -21,17 +20,10 @@ main :: proc() {
     defer renderer.Shutdown(&r)
 
 
-    // Create an empty world.
-    world: ecs.ECS
-    scene: cecs.Scene
-    player: cecs.Player
+    // Scene and player Initialization.
+    scene: ecs.Scene
+    player: ecs.Player
 
-    ecs.Create_Particles(&world, 1_000_000)
-    fmt.println("Entity slots:", world.entity_capacity)
-    fmt.println("Next entity:", world.next_entity)
-    
-    thread.create_and_start_with_poly_data4( &world, &scene, player.position, 50_000.0, update_scene)
-    //thread.create_and_start_with_poly_data(&scene, scene_print)
 
     // Main loop
     for renderer.Is_Running(&r) {

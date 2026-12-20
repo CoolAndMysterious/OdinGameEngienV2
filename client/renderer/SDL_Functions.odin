@@ -4,12 +4,9 @@ import "core:fmt"
 import sdl "vendor:sdl3"
 import "core:os"
 import ecs "../ECS"
-import cecs "../Client_ECS"
-import "vendor:cgltf"
-import "core:strings"
 import "core:sync"
 
-Particle :: cecs.Scene_Particles
+Particle :: ecs.Scene_Particles
 #assert(size_of(Particle) == 28)
 MAX_PARTICLES :: 1_000_000
 //Frag_Shader := #load("../../Shared/Shaders/Compiled/Fragment_Shader.frag.spv")
@@ -177,7 +174,7 @@ Create_Particle_Buffers :: proc(r: ^Renderer) -> bool {
     return r.particle_upload != nil
 }
 
-Upload_Particles :: proc( r: ^Renderer, scene: ^cecs.Scene, ) -> bool {
+Upload_Particles :: proc( r: ^Renderer, scene: ^ecs.Scene, ) -> bool {
 
     // Access the scene without blocking the renderer.
     if !sync.mutex_try_lock(&scene.mutex) do return true

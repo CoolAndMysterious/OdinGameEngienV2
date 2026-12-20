@@ -126,18 +126,20 @@ Shutdown :: proc(r: ^Renderer) {
 // ================================================
 
 Process_Events :: proc(r: ^Renderer) {
-
     event: sdl.Event
 
     for sdl.PollEvent(&event) {
-        #partial switch event.type {
-        case .QUIT:
-            r.running = false
 
-        case .WINDOW_CLOSE_REQUESTED:
+        Camera_Event(r, &event)
+
+        #partial switch event.type {
+        case .QUIT, .WINDOW_CLOSE_REQUESTED:
             r.running = false
+            return
         }
     }
+
+    Update_Camera(r)
 }
 
 // ================================================
