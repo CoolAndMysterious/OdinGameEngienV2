@@ -5,8 +5,8 @@ setlocal
 set "ROOT=%~dp0"
 
 :: Shader source and output directories.
-set "SHADER_DIR=%ROOT%Shared\Shaders"
-set "OUTPUT_DIR=%ROOT%Shared\Shaders\Compiled"
+set "SHADER_DIR=%ROOT%client\Shaders"
+set "OUTPUT_DIR=%ROOT%client\Shaders\Compiled"
 
 :: Vulkan compilation target.
 set "VULKAN_TARGET=vulkan1.0"

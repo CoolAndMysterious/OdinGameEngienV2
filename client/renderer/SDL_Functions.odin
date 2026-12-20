@@ -9,7 +9,6 @@ import "core:sync"
 Particle :: ecs.Scene_Particles
 #assert(size_of(Particle) == 28)
 MAX_PARTICLES :: 1_000_000
-//Frag_Shader := #load("../../Shared/Shaders/Compiled/Fragment_Shader.frag.spv")
 
 Load_Shader :: proc(
     r: ^Renderer,
@@ -54,7 +53,7 @@ Load_Shader :: proc(
 Create_Particle_Pipeline :: proc(r: ^Renderer) -> bool {
 
     // Load shaders.
-    dir :: "Shared/Shaders/Compiled/"
+    dir :: "../Shaders/Compiled/"
 
     vert := Load_Shader(
         r,
