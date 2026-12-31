@@ -53,7 +53,7 @@ Load_Shader :: proc(
 Create_Particle_Pipeline :: proc(r: ^Renderer) -> bool {
 
     // Load shaders.
-    dir :: "../Shaders/Compiled/"
+    dir :: "Client/Shaders/Compiled/"
 
     vert := Load_Shader(
         r,

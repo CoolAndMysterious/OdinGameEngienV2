@@ -5,7 +5,7 @@ Scene :: struct {
     mutex: sync.Mutex,
     particles_dirty: bool,
 
-    Particles:     #soa[dynamic]Scene_Particles,
+    Particles:  #soa[dynamic]Scene_Particles,
 }
 
 Scene_Particles :: struct {

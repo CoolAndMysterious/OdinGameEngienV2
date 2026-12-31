@@ -6,6 +6,7 @@ import "core:thread"
 import ecs "ECS"
 import "core:sync"
 import "core:time"
+import network "Network"
 
 
 
@@ -18,6 +19,19 @@ main :: proc() {
         return
     }
     defer renderer.Shutdown(&r)
+
+
+    // Initialize network.
+    net: network.Network_State
+
+    network_thread := thread.create_and_start_with_poly_data( &net, network.StartNetwork, )
+
+    if network_thread == nil do return
+
+    defer {
+        sync.atomic_store(&net.stop, true)
+        thread.destroy(network_thread)
+    }
 
 
     // Scene and player Initialization.

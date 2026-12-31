@@ -1,0 +1,5 @@
+Sparse 64-tree
+Dense brickmap
+Compressed 16³ regions
+
+
